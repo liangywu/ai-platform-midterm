@@ -169,6 +169,9 @@ uv run main.py
 
 所得輸出。
 
+## 執行結果截圖
+![執行結果](docs/demo-result.png)
+
 ---
 
 ## 功能 1：Streaming Output
