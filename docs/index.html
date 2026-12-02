@@ -4,78 +4,268 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>電商智慧客服與評價分析系統 - AI 期中專案成果</title>
+
     <style>
-        body { font-family: sans-serif; line-height: 1.6; max-width: 800px; margin: 0 auto; padding: 20px; background: #f9f9f9; color: #333; }
-        h1 { color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 10px; }
-        h2 { color: #34495e; margin-top: 30px; }
-        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); margin-bottom: 20px; }
-        code { background: #eee; padding: 2px 5px; border-radius: 4px; }
-        pre { background: #2d2d2d; color: #ccc; padding: 15px; border-radius: 6px; overflow-x: auto; }
-        ul { padding-left: 20px; }
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
-        th { background: #f2f2f2; }
+        body {
+            font-family: sans-serif;
+            line-height: 1.7;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f9f9f9;
+            color: #333;
+        }
+
+        h1 {
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+
+        h2 {
+            color: #34495e;
+            margin-top: 30px;
+        }
+
+        h3 {
+            color: #1f4e79;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+
+        code {
+            background: #eee;
+            padding: 2px 5px;
+            border-radius: 4px;
+        }
+
+        pre {
+            background: #2d2d2d;
+            color: #ccc;
+            padding: 15px;
+            border-radius: 6px;
+            overflow-x: auto;
+        }
+
+        ul {
+            padding-left: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background: #f2f2f2;
+        }
+
+        img {
+            width: 100%;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
     </style>
 </head>
+
 <body>
-    <h1>電商智慧客服與評價分析系統</h1>
-    <p><b>專案主題：</b>基於本地大語言模型的智慧客服自動化與評價分析解決方案</p>
-    
-    <div class="card">
-        <h2>1. 專案介紹 (做了什麼)</h2>
-        <p>本專案在 WSL2 環境下使用 Python (`uv`) 呼叫本地 Ollama (`qwen2.5` 與 `nomic-embed-text`)，打造一個具備商業實務應用的電商智慧客服系統，涵蓋四大核心模組：</p>
-        <ul>
-            <li><b>串流輸出 (Streaming):</b> 模擬智慧客服即時打字回覆顧客的退換貨等諮詢。</li>
-            <li><b>結構化輸出 (Structured Output):</b> 自動分析顧客評論，將滿意度、問題分類與處理優先級提取為標準 JSON 格式。</li>
-            <li><b>工具呼叫 (Tool Calling):</b> 整合客服後台的折扣計算工具，精確計算優惠價格並由 AI 回應。</li>
-            <li><b>Embedding 嵌入向量:</b> 進行 FAQ 知識庫與顧客提問的語意相似度檢索準備。</li>
-        </ul>
-    </div>
 
-    <div class="card">
-        <h2>2. 執行步驟 (怎麼執行)</h2>
-        <pre><code># 1. 確保 Ollama 服務已啟動並下載模型
-ollama run qwen2.5
-ollama run nomic-embed-text
+<h1>電商智慧客服與評價分析系統</h1>
 
-# 2. 透過 uv 在終端機執行主程式
-uv run main.py</code></pre>
-    </div>
+<p>
+<b>專案主題：</b>
+基於本地大型語言模型（Ollama）建置智慧客服與顧客評價分析系統
+</p>
 
-    <div class="card">
-        <h2>3. 執行結果</h2>
-        <p>程式能流暢地運行四大情境：終端機即時印出客服逐字回覆串流、完美解析出顧客評價的 JSON 結構、自動運算折扣金額，以及成功產生 FAQ 嵌入向量特徵，完全符合電商自動化客服的需求。</p>
-    </div>
+<div class="card">
+    <h2>1. 專案介紹（做了什麼）</h2>
 
-    <div class="card">
-        <h2>4. AI 使用說明與環境</h2>
-        <p>開發過程中運用 Ollama 本地模型進行提示詞工程與格式約束，未涉及任何雲端 API 金鑰（符合 `.env` 資安規範）。並透過附帶的 <code>Dockerfile</code> 進行容器化封裝，確保跨環境的一致性與可攜性。</p>
-    </div>
+    <p>
+    本專案在 WSL2 環境下使用 Python（uv）結合本地 Ollama 模型
+    （Qwen2.5 與 Nomic Embed Text），打造一個具備商業實務情境的電商智慧客服系統。
+    </p>
 
-    <div class="card">
-        <h2>5. 加分項目：本地模型 (Ollama) vs 雲端 API 比較表</h2>
-        <table>
-            <tr>
-                <th>比較維度</th>
-                <th>本地端 (Ollama / 本專案)</th>
-                <th>雲端 API (如 OpenAI GPT)</th>
-            </tr>
-            <tr>
-                <td><b>資安與隱私</b></td>
-                <td>資料不出門，完全在本地執行，無外洩風險。</td>
-                <td>資料需傳輸至第三方伺服器，具隱私考量。</td>
-            </tr>
-            <tr>
-                <td><b>執行成本</b></td>
-                <td>免費，僅需消耗自身硬體資源。</td>
-                <td>依 Token 計費，長期使用成本較高。</td>
-            </tr>
-            <tr>
-                <td><b>網路依賴</b></td>
-                <td>可完全離線運作。</td>
-                <td>強烈依賴穩定網路。</td>
-            </tr>
-        </table>
-    </div>
+    <ul>
+        <li><b>Streaming Output：</b>智慧客服即時回覆。</li>
+        <li><b>Structured Output：</b>顧客評論自動分類與 JSON 輸出。</li>
+        <li><b>Tool Calling：</b>折扣計算工具呼叫。</li>
+        <li><b>Embedding：</b>FAQ 語意向量建立與檢索。</li>
+    </ul>
+</div>
+
+<div class="card">
+    <h2>2. 執行步驟（怎麼執行）</h2>
+
+<pre><code># 啟動 Ollama
+
+ollama serve
+
+# 確認模型
+
+ollama list
+
+# 執行主程式
+
+uv run main.py
+</code></pre>
+
+</div>
+
+<div class="card">
+    <h2>3. 系統執行結果截圖</h2>
+
+    <img src="demo-result.png" alt="系統執行結果">
+
+</div>
+
+<div class="card">
+
+    <h2>4. 功能實測結果</h2>
+
+    <h3>功能 1：Streaming Output（智慧客服即時回覆）</h3>
+
+<pre>
+顧客提問：
+請問你們的退換貨政策是什麼？
+請用親切的語氣簡短說明。
+
+客服回覆：
+當然可以！我們非常樂意幫助您。
+
+關於我們的退換貨政策，
+基本上，您可以在收到商品後的14天內與我們聯繫，
+提出退換貨申請。
+
+請確保商品未經使用且保持原包裝完好，
+我們將會為您提供免費退貨服務。
+
+若有任何問題或需要更多幫助，
+請隨時告訴我們！
+</pre>
+
+    <h3>功能 2：Structured Output（顧客評價自動分類）</h3>
+
+<pre>
+原始評價：
+這款外套品質很好，
+布料摸起來很舒服，
+但物流太慢了等了足足一週！
+
+分析結果：
+
+{
+  "sentiment": "正向",
+  "category": "物流服務",
+  "priority": "中"
+}
+</pre>
+
+    <h3>功能 3：Tool Calling（客服折扣計算器）</h3>
+
+<pre>
+情境：
+顧客詢問原價 1500 元的衣服
+打 85 折是多少錢？
+
+AI 回覆：
+
+原價1500元的商品
+打85折後的價格為1275元。
+</pre>
+
+    <h3>功能 4：Embedding（FAQ 相似問題檢索）</h3>
+
+<pre>
+FAQ 標準問題：
+如何申請退款與退貨？
+
+顧客實際提問：
+我想把買的東西退掉要怎麼做？
+
+FAQ 向量維度：768
+
+提問向量維度：768
+
+向量數值範例（前5維）：
+
+[-0.009752884,
+ 0.0029715467,
+ -0.15243931,
+ 0.013504963,
+ 0.04399067]
+</pre>
+
+<p>
+Embedding 技術會將文字轉換為數學向量，
+作為 FAQ 語意搜尋與未來 RAG 系統的基礎。
+</p>
+
+</div>
+
+<div class="card">
+    <h2>5. AI 使用說明與環境</h2>
+
+    <ul>
+        <li><b>Ollama：</b>本地部署與執行大型語言模型。</li>
+        <li><b>Qwen2.5：</b>負責客服回覆、評論分析與工具呼叫。</li>
+        <li><b>Nomic Embed Text：</b>建立 FAQ 向量與 Embedding。</li>
+        <li><b>ChatGPT：</b>協助文件撰寫、系統規劃與除錯。</li>
+    </ul>
+
+</div>
+
+<div class="card">
+    <h2>6. GitHub Actions Workflow</h2>
+
+    <ul>
+        <li><b>deploy.yml：</b>自動部署 GitHub Pages。</li>
+        <li><b>pytest.yml：</b>執行自動化測試。</li>
+    </ul>
+
+</div>
+
+<div class="card">
+    <h2>7. 加分項目：本地模型與雲端 API 比較</h2>
+
+    <table>
+        <tr>
+            <th>比較維度</th>
+            <th>本地端（Ollama）</th>
+            <th>雲端 API</th>
+        </tr>
+
+        <tr>
+            <td>資安與隱私</td>
+            <td>資料完全留在本機</td>
+            <td>需傳送至第三方服務</td>
+        </tr>
+
+        <tr>
+            <td>執行成本</td>
+            <td>免費</td>
+            <td>依 Token 計費</td>
+        </tr>
+
+        <tr>
+            <td>網路依賴</td>
+            <td>可離線運作</td>
+            <td>必須連網</td>
+        </tr>
+    </table>
+</div>
+
 </body>
 </html>
