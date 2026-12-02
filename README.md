@@ -118,6 +118,9 @@ ollama run nomic-embed-text
 ```bash
 uv run main.py
 ```
+## 執行結果截圖
+
+![執行結果](docs/demo-result.png)
 
 ---
 
