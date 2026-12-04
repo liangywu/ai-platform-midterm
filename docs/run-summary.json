@@ -1,0 +1,33 @@
+{
+  "run_at": "2026-12-05T00:07:59",
+  "model": "qwen2.5",
+  "embed_model": "nomic-embed-text",
+  "results": [
+    {
+      "feature": "Streaming",
+      "latency_s": 73.21,
+      "ttft_s": 42.5,
+      "prompt_tokens": 175,
+      "output_tokens": 171
+    },
+    {
+      "feature": "Structured Output",
+      "latency_s": 13.23,
+      "prompt_tokens": 61,
+      "output_tokens": 55
+    },
+    {
+      "feature": "Tool Calling",
+      "latency_s": 25.14,
+      "tool_calls": 1,
+      "prompt_tokens": 528,
+      "output_tokens": 53
+    },
+    {
+      "feature": "Embedding",
+      "latency_s": 2.41,
+      "prompt_tokens": 74,
+      "output_tokens": 0
+    }
+  ]
+}

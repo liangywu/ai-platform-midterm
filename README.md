@@ -1,230 +1,200 @@
-# 電商智慧客服與評價分析系統 (AI-Platform-Midterm)
+# 電商智慧客服與評價分析系統（AI-Platform-Midterm）
 
-本專案為 AI Platform 期中專案，使用 Python（uv）、Ollama、Qwen2.5 與 Nomic Embed Text 建立模擬電商客服情境的 AI 系統，展示大型語言模型（LLM）在客服即時回覆、顧客評價結構化分析、折扣工具呼叫與 FAQ 向量嵌入搜尋的實際應用。
+用 Python（uv）呼叫本地 Ollama 模型，模擬電商客服的四個情境：串流回覆、評價自動分類、折扣計算工具呼叫、FAQ 語意檢索。每項功能都記錄實際的延遲與 token 數。
 
 - **GitHub Repository**：https://github.com/liangywu/ai-platform-midterm
 - **GitHub Pages 作品頁**：https://liangywu.github.io/ai-platform-midterm/
 
 ---
 
-## 專案目標與核心技術
+## 1. 做了什麼
 
-本系統透過本地部署的大型語言模型，實作以下四項核心 AI 能力：
-
-1. **Streaming Output（串流輸出）**：使用 Qwen2.5 逐字串流輸出客服回覆內容，降低等待感並模擬真人客服即時互動體驗。
-2. **Structured Output（結構化輸出）**：將非結構化的顧客評論自動進行情緒分析、問題分類與優先級判斷，輸出標準 JSON 格式供系統整合。
-3. **Tool Calling（工具呼叫）**：讓 LLM 根據顧客提問自動判斷並呼叫本地折扣計算函式，取得精確計算結果後再組織回覆。
-4. **Embedding Search（向量嵌入搜尋）**：透過 `nomic-embed-text` 將 FAQ 標準問題與顧客提問轉換為 768 維向量，作為語意相似度檢索與 RAG 應用基礎。
-
----
-
-## 系統架構
+| 功能 | 情境 | 實作方式（在 `main.py`） |
+|---|---|---|
+| Streaming Output | 顧客問退換貨政策，客服逐字回覆 | `chat(stream=True)`；system prompt 附上店家規定，避免模型自己編政策；量 TTFT 與每秒 token 數 |
+| Structured Output | 顧客評價自動分類 | 用 Pydantic 定義 `ReviewAnalysis`，把 JSON schema 傳給 `format=`；回傳後再用 `model_validate_json` 驗證，選項外的值會直接報錯 |
+| Tool Calling | 顧客問 1500 元打 85 折多少錢 | 把 `calculate_discount` 交給 `tools=`，**由模型決定**要不要呼叫、帶什麼參數；程式執行工具後以 `role=tool` 回填，最多 3 回合 |
+| Embedding | 顧客口語提問對應到 FAQ 標準問題 | `nomic-embed-text` 把 5 題 FAQ 與提問轉成向量，算 cosine 相似度並排名 |
 
 ```text
 使用者
   │
   ▼
-Python Application (main.py)
-  ├── 1. Streaming Output（智慧客服即時回覆）
-  ├── 2. Structured Output（顧客評價自動分類）
-  ├── 3. Tool Calling（客服折扣計算器）
-  └── 4. Embedding Search（FAQ 相似問題檢索）
-        │
-        ▼
-      Ollama（本地模型推論服務）
-      ├── qwen2.5:latest
-      └── nomic-embed-text:latest
+main.py ──► Ollama（本地）
+  │          ├── qwen2.5          串流、結構化輸出、工具呼叫
+  │          └── nomic-embed-text FAQ 向量
+  ├── calculate_discount()  ← 模型提出 tool_call，由程式執行
+  └── 輸出 docs/run-output.txt、docs/run-summary.json、README 實測區塊
 ```
 
----
+## 2. 怎麼執行
 
-## 開發環境與使用技術
+環境：Windows 11 + WSL2 Ubuntu 24.04、Python 3.12、uv、Ollama。
 
-- **作業系統與開發環境**：Windows 11、WSL2 Ubuntu 24.04、VS Code、Docker
-- **程式與套件管理**：Python、uv、pytest
-- **AI 模型與核心技術**：Ollama、Qwen2.5、Nomic Embed Text、Streaming Output、Structured Output、Tool Calling、Embedding
-- **CI/CD 與部署**：Git、GitHub、GitHub Actions、GitHub Pages
-
----
-
-## 本地執行方式
-
-### 1. 啟動 Ollama 並確認模型
 ```bash
-ollama serve
+# 1. 下載模型（Ollama 已安裝並啟動）
 ollama pull qwen2.5
 ollama pull nomic-embed-text
-ollama list
-```
-確認輸出包含 `nomic-embed-text:latest` 與 `qwen2.5:latest`。
+ollama list            # 要看到 qwen2.5:latest 與 nomic-embed-text:latest
 
-### 2. 安裝相依套件並執行主程式
-```bash
+# 2. 安裝相依並執行（可先 cp .env.example .env 修改模型名稱；不需要任何 API 金鑰）
 uv sync
 uv run main.py
+
+# 3. 單元測試（不需要 Ollama）
+uv run pytest -v
 ```
 
-### 3. 執行自動化測試
+`uv run main.py` 跑完會自動：
+- 把完整終端機輸出存到 `docs/run-output.txt`（作品頁直接顯示這個檔案）
+- 把每項功能的延遲與 token 數存到 `docs/run-summary.json`
+- 更新本 README 下方「實測結果」區塊
+
+用 Docker 執行（Ollama 跑在主機上）：
+
 ```bash
-uv run pytest
+docker build -t ai-platform-midterm .
+docker run --rm ai-platform-midterm
 ```
 
----
+## 3. 實測結果
 
-## 功能實測結果
+以下區塊由 `uv run main.py` 自動寫入，是程式實際的完整輸出，沒有人工修改。
 
-以下為實際執行 `uv run main.py` 所得之完整輸出與畫面截圖。
-
-### 執行結果截圖
-![執行結果](docs/demo-result.png)
-
----
-
-### 功能 1：Streaming Output（智慧客服即時回覆）
-
-* **顧客提問**：
+<!-- RESULTS:START -->
 ```text
-請問你們的退換貨政策是什麼？請用親切的語氣簡短說明。
-```
+========================================
+  電商智慧客服與評價分析系統（AI 平台期中作業）
+========================================
+執行時間：2026-12-05 00:06:12｜Linux 6.18.58.1-microsoft-standard-WSL2
+對話模型：qwen2.5｜Embedding 模型：nomic-embed-text
 
-* **客服串流回覆**：
-```text
-當然可以！我們非常樂意幫助您。
+=== 功能 1：Streaming Output（智慧客服即時回覆）===
+顧客提問：請問你們的退換貨政策是什麼？請用親切的語氣簡短說明。
+客服回覆：親愛的顧客您好，
 
-關於我們的退換貨政策，基本上，
-您可以在收到商品後的14天內與我們聯繫，
-提出退換貨申請。
+感謝您選擇我們的商店！我們的退換貨政策如下：
 
-請確保商品未經使用且保持原包裝完好，
-我們將會為您提供免費退貨服務。
+1. 您可以在收到商品後的7天內申請退換貨（鑑賞期）。
+2. 商品需保持未使用、吊牌與包裝完整，貼身衣物不接受退貨。
+3. 若商品有瑕疵或我們寄錯商品，我們將負擔運費；反之，個人因素退貨需自付60元運費。
+4. 您可以透過會員中心 → 訂單查詢 → 申請退貨來進行申請。
+5. 我們收到退貨後，會於5個工作天內完成退款。
 
-若有任何問題或需要更多幫助，
-請隨時告訴我們！
-
-希望這樣能讓您感到安心並享受購物體驗。
-```
-
----
-
-### 功能 2：Structured Output（顧客評價自動分類）
-
-* **原始評價**：
-```text
-這款外套品質很好，布料摸起來很舒服，
-但物流太慢了等了足足一週！
-```
-
-* **分析結果（JSON）**：
-```json
-{
-  "sentiment": "正向",
-  "category": "物流服務",
-  "priority": "中"
-}
-```
-
----
-
-### 功能 3：Tool Calling（客服折扣計算器）
-
-* **情境提問**：
-```text
-顧客詢問原價 1500 元的衣服打 85 折是多少錢？
-```
-
-* **AI 呼叫工具後的回答**：
-```text
-您好！
-
-感謝您對我們產品的青睞。
-
-原價1500元的商品打85折後的價格為1275元。
-
-希望這個價格能符合您的預期，
-如有任何問題，請隨時聯繫我們。
+如有任何問題，歡迎隨時聯繫我們！希望您能滿意我們的服務。
 
 祝您生活愉快！
+
+[實測] TTFT 42.50s｜總時間 73.21s｜輸入 175 tokens｜輸出 171 tokens｜約 5.6 tokens/s
+
+=== 功能 2：Structured Output（顧客評價自動分類）===
+原始評價：這款外套品質很好，布料摸起來很舒服，但物流太慢了等了足足一週！
+模型原始輸出：{
+  "sentiment": "混合",
+  "category": "商品品質",
+  "priority": "高",
+  "summary": "顧客對外套的品質和布料質感感到滿意，但對物流速度不滿。"
+}
+Pydantic 驗證通過，分析結果：
+{
+  "sentiment": "混合",
+  "category": "商品品質",
+  "priority": "高",
+  "summary": "顧客對外套的品質和布料質感感到滿意，但對物流速度不滿。"
+}
+
+[實測] 延遲 13.23s｜輸入 61 tokens｜輸出 55 tokens
+
+=== 功能 3：Tool Calling（客服折扣計算器）===
+顧客提問：原價 1500 元的外套打 85 折是多少錢？
+第 1 回合：模型要求呼叫 calculate_discount({"price": 1500, "discount_percent": 85}) → 工具回傳 1275
+第 2 回合：模型沒有再呼叫工具，產生最終回答
+最終回答：原價1500元的外套打85折後是1275元。
+
+[實測] 延遲 25.14s｜工具呼叫 1 次｜輸入 528 tokens｜輸出 53 tokens
+
+=== 功能 4：Embedding（FAQ 相似問題檢索）===
+顧客提問：我想把買的東西退掉要怎麼做？
+向量維度：768｜FAQ 數量：5
+cosine 相似度排名：
+  1. 0.7004  會員點數怎麼使用？
+  2. 0.6982  如何申請退款與退貨？
+  3. 0.6940  有哪些付款方式？
+  4. 0.6927  可以修改收件地址嗎？
+  5. 0.5983  訂單出貨後多久會送達？
+→ 最相近的標準問題：會員點數怎麼使用？
+
+[實測] 延遲 2.41s（6 段文字一次送出）｜輸入 74 tokens
+
+========== 實測摘要 ==========
+功能                       延遲(s)    輸入tokens    輸出tokens
+Streaming                73.21         175         171
+Structured Output        13.23          61          55
+Tool Calling             25.14         528          53
+Embedding                 2.41          74           0
+本地模型推論，API 費用 0 元。
 ```
+<!-- RESULTS:END -->
 
----
+執行畫面截圖：
 
-### 功能 4：Embedding（FAQ 相似問題檢索）
+![執行結果](docs/demo-result.png)
 
-* **FAQ 標準問題**：
-```text
-如何申請退款與退貨？
-```
+## 4. 自動化流程（GitHub Actions）
 
-* **顧客實際提問**：
-```text
-我想把買的東西退掉要怎麼做？
-```
+| Workflow | 觸發 | 做什麼 |
+|---|---|---|
+| `deploy.yml` | push 到 `main` | 把 `docs/` 部署到 GitHub Pages |
+| `pytest.yml` | push、pull request 到 `main` | 用 uv 安裝相依，執行 `test_app.py` 的 10 個單元測試 |
 
-* **Embedding 輸出結果**：
-```text
-FAQ 向量維度：768
+單元測試涵蓋：折扣計算與錯誤輸入、工具派發（含未知工具與錯誤參數）、cosine 相似度與 FAQ 排名、評價 schema 接受「混合」並拒絕選項外的值。測試不呼叫模型，所以 CI 不需要安裝 Ollama。
 
-提問向量維度：768
+## 5. AI 使用說明
 
-向量數值範例（前 5 維）：
+### 用了什麼工具
+- **ChatGPT**：第一版程式、workflow 與網頁的草稿。
+- **Claude**：依老師評語檢查第一版並協助改寫（見下方）。
+- **Ollama**：本地執行 `qwen2.5` 與 `nomic-embed-text`，是程式本身呼叫的模型。
 
-[-0.009752884,
- 0.0029715467,
- -0.15243931,
- 0.013504963,
- 0.04399067]
-```
+### 用在哪裡
+- ChatGPT：規劃四個功能、產生 `main.py` 初版、`deploy.yml`、`pytest.yml` 與 `docs/index.html` 的版面。
+- Claude：找出第一版的問題，協助改寫 `main.py`、`test_app.py`、`pytest.yml`、README 與作品頁。
 
----
+### 自己修改或驗證了什麼
+老師評語指出「宣稱多種技術、結果只有一句、沒有實際輸出」。重新檢查後發現第一版確實有這些問題，修正如下：
 
-## GitHub Actions 自動化流程
+| 第一版的問題 | 修正 |
+|---|---|
+| 工具呼叫其實是程式先算好 1275 再叫模型講出來，模型沒有呼叫工具 | 改成把工具交給模型，由模型提出 `tool_calls`，程式執行後回填；輸出會印出模型要求的工具名稱與參數 |
+| 評價明明有抱怨，結構化輸出卻判成「正向」；只用 `format="json"`，欄位沒有驗證 | 改用 Pydantic schema 限制選項（加入「混合」），回傳後再驗證 |
+| Embedding 只印出向量維度，沒有真的做「相似問題檢索」 | 加入 5 題 FAQ，計算 cosine 相似度並排名 |
+| 退換貨政策（14 天）是模型自己編的 | system prompt 附上店家規定，要求只根據規定回答 |
+| README 的執行結果是手動整理過的，和實際輸出不一致 | 程式自動把完整輸出寫進 README 與作品頁 |
+| 單元測試只有 `assert True` | 改成 10 個測試，實際檢查程式邏輯 |
+| 沒有延遲、token 等實測數據 | 每項功能記錄延遲與 token 數，並輸出摘要表 |
 
-本專案於 `.github/workflows/` 配置兩個自動化 Workflow：
+驗證方式：在 WSL2 上執行 `uv run main.py`，逐項對照輸出（工具呼叫那段要看到 `calculate_discount(...)` 與回傳值、評價分析要顯示「Pydantic 驗證通過」）；執行 `uv run pytest -v` 確認 10 個測試通過；push 後確認兩個 workflow 都是綠燈、作品頁顯示最新的實測輸出。
 
-1. **`deploy.yml`（GitHub Pages 自動部署）**：當程式碼推送（push）至 `main` 分支時，自動透過 `actions/configure-pages` 與 `actions/upload-pages-artifact` 將 `./docs` 目錄部署至 GitHub Pages。
-2. **`pytest.yml`（自動化單元測試）**：在 Push 或 Pull Request 至 `main` 分支時，自動建立 Python 環境、安裝 `pytest` 並執行測試，確保程式邏輯正確。
-
----
-
-## AI 工具使用說明
-
-### 1. 使用了什麼工具
-- **開發輔助 AI 工具**：ChatGPT
-- **本地推論模型工具**：Ollama（運行 `Qwen2.5` 與 `Nomic Embed Text`）
-
-### 2. 用在哪裡
-- **系統架構與程式開發**：使用 ChatGPT 規劃電商智慧客服四大模組架構，並輔助生成 `main.py` 呼叫 Ollama API（串流輸出、JSON 結構化輸出、Tool Calling 與 Embedding）的基礎程式碼與 `test_app.py` 測試架構。
-- **CI/CD 設定與文件整理**：使用 ChatGPT 協助撰寫 GitHub Actions（`deploy.yml`、`pytest.yml`）YAML 設定檔、GitHub Pages 展示頁（`docs/index.html`）排版與 `README.md` 技術文件結構。
-- **核心推論任務**：使用 Ollama 本地部署 `Qwen2.5` 處理客服生成、評價分類與工具呼叫，並以 `Nomic Embed Text` 產生 768 維文字向量。
-
-### 3. 自己修改或驗證了什麼
-- **修正模型 Prompt 與輸出穩定性**：ChatGPT 初始生成的結構化輸出程式偶爾會回傳多餘文字導致 JSON 解析失敗；我手動修改了 System Prompt 與格式限制參數，確保 `Qwen2.5` 穩定輸出純淨的 `sentiment`、`category`、`priority` JSON 欄位。
-- **修正 Tool Calling 函式定義與參數**：調整折扣計算工具的參數型別與說明文字，避免模型在計算 85 折（`0.85`）時傳入錯誤比例，並驗證模型確實透過工具回傳 `1275` 元而非自行估算。
-- **排解環境與自動化部署路徑**：在 WSL2 Ubuntu 24.04 環境手動安裝並啟動 Ollama 服務、下載模型並執行 `uv run main.py` 逐一驗證四項功能輸出；同時修正 `deploy.yml` 的部署來源路徑為 `./docs` 及網頁圖片相對路徑，確認 GitHub Actions 執行綠燈且 GitHub Pages 作品頁與實測截圖皆正常顯示。
-
----
-
-## 專案結構
+## 6. 專案結構
 
 ```text
 ai-platform-midterm/
-├── .github/
-│   └── workflows/
-│       ├── deploy.yml             # GitHub Pages 自動部署 Workflow
-│       └── pytest.yml             # Pytest 自動化測試 Workflow
+├── .github/workflows/
+│   ├── deploy.yml          # GitHub Pages 自動部署
+│   └── pytest.yml          # 單元測試
 ├── docs/
-│   ├── demo-result.png            # 實測執行結果截圖
-│   └── index.html                 # GitHub Pages 作品展示頁
-├── src/
-│   └── ai_platform_final/
-│       └── __init__.py
+│   ├── index.html          # 作品頁
+│   ├── demo-result.png     # 執行畫面截圖
+│   ├── run-output.txt      # 執行後自動產生：完整輸出
+│   └── run-summary.json    # 執行後自動產生：實測數據
+├── src/ai_platform_final/__init__.py
+├── .dockerignore
 ├── .env.example
 ├── .gitignore
 ├── .python-version
 ├── Dockerfile
-├── main.py                        # 主程式（串流、結構化輸出、工具呼叫、Embedding）
+├── main.py                 # 四項功能與實測紀錄
 ├── pyproject.toml
-├── test_app.py                    # 自動化測試檔案
-├── uv.lock
-└── README.md
+├── test_app.py             # 單元測試
+└── uv.lock
 ```

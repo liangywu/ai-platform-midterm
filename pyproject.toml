@@ -1,12 +1,13 @@
 [project]
 name = "ai-platform-final"
 version = "0.1.0"
-description = "Add your description here"
+description = "電商智慧客服與評價分析系統：串流、結構化輸出、工具呼叫與 Embedding（本地 Ollama）"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "ollama>=0.6.3",
     "openai>=3.37.0",
+    "pydantic>=2.0",
     "python-dotenv>=1.2.4",
 ]
 
