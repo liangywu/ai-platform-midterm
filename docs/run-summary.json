@@ -1,32 +1,32 @@
 {
-  "run_at": "2026-12-05T00:07:59",
+  "run_at": "2026-12-05T01:25:24",
   "model": "qwen2.5",
-  "embed_model": "nomic-embed-text",
+  "embed_model": "bge-m3",
   "results": [
     {
       "feature": "Streaming",
-      "latency_s": 73.21,
-      "ttft_s": 42.5,
+      "latency_s": 68.62,
+      "ttft_s": 38.44,
       "prompt_tokens": 175,
-      "output_tokens": 171
+      "output_tokens": 173
     },
     {
       "feature": "Structured Output",
-      "latency_s": 13.23,
+      "latency_s": 13.18,
       "prompt_tokens": 61,
       "output_tokens": 55
     },
     {
       "feature": "Tool Calling",
-      "latency_s": 25.14,
+      "latency_s": 24.59,
       "tool_calls": 1,
       "prompt_tokens": 528,
       "output_tokens": 53
     },
     {
       "feature": "Embedding",
-      "latency_s": 2.41,
-      "prompt_tokens": 74,
+      "latency_s": 13.65,
+      "prompt_tokens": 61,
       "output_tokens": 0
     }
   ]

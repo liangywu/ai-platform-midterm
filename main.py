@@ -28,7 +28,7 @@ from pydantic import BaseModel, Field
 load_dotenv()
 
 MODEL_NAME = os.getenv("MODEL_NAME", "qwen2.5")
-EMBED_MODEL = os.getenv("EMBED_MODEL", "nomic-embed-text")
+EMBED_MODEL = os.getenv("EMBED_MODEL", "bge-m3")
 MAX_TOOL_ROUNDS = 3  # 工具呼叫迴圈上限，避免模型無限呼叫
 
 ROOT = Path(__file__).parent
